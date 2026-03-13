@@ -4,10 +4,13 @@ import { z } from "zod/v4";
 
 export const usersTable = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role", { enum: ["admin", "teacher", "parent"] }).notNull(),
+  role: text("role", { enum: ["super_admin", "admin", "teacher", "parent"] }).notNull(),
+  status: text("status", { enum: ["active", "archived"] }).default("active").notNull(),
   authToken: text("auth_token"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

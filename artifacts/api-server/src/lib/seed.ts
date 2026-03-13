@@ -19,14 +19,17 @@ export async function seedDefaultAdmin() {
   const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 10);
 
   await db.insert(usersTable).values({
+    firstName: "Super",
+    lastName: "Admin",
     name: "Super Admin",
     email: ADMIN_EMAIL,
     passwordHash,
-    role: "admin",
+    role: "super_admin",
+    status: "active",
   });
 
-  console.log("✅ Default admin seeded:");
+  console.log("✅ Default super admin seeded:");
   console.log(`   Email:    ${ADMIN_EMAIL}`);
   console.log(`   Password: ${ADMIN_PASSWORD}`);
-  console.log(`   Role:     admin`);
+  console.log(`   Role:     super_admin`);
 }
