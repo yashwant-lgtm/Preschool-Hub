@@ -11,8 +11,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
 - **Mobile frontend**: React Native (Expo SDK 54, Expo Router)
-- **Backend target**: Laravel (PHP) — backend API to be connected via `EXPO_PUBLIC_DOMAIN`
-- **Current dev backend**: Express 5 (placeholder; to be replaced by Laravel)
+- **Backend**: Express 5 (Node.js) — auth + class management API
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)

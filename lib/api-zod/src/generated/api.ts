@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -16,7 +15,6 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Authenticate with email, password and role
  * @summary Login
  */
 export const LoginBody = zod.object({
@@ -36,7 +34,6 @@ export const LoginResponse = zod.object({
 });
 
 /**
- * Returns the authenticated user's profile
  * @summary Get current user
  */
 export const GetMeHeader = zod.object({
@@ -51,7 +48,6 @@ export const GetMeResponse = zod.object({
 });
 
 /**
- * Invalidate the current session token
  * @summary Logout
  */
 export const LogoutHeader = zod.object({
@@ -59,5 +55,234 @@ export const LogoutHeader = zod.object({
 });
 
 export const LogoutResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary List all teachers
+ */
+export const ListTeachersResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["admin", "teacher", "parent"]),
+});
+export const ListTeachersResponse = zod.array(ListTeachersResponseItem);
+
+/**
+ * @summary List all classes
+ */
+export const ListClassesQueryParams = zod.object({
+  status: zod.enum(["active", "archived"]).optional(),
+});
+
+export const ListClassesResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  grade: zod.string(),
+  status: zod.enum(["active", "archived"]),
+  studentCount: zod.number(),
+  teacherCount: zod.number(),
+});
+export const ListClassesResponse = zod.array(ListClassesResponseItem);
+
+/**
+ * @summary Create a new class
+ */
+export const CreateClassBody = zod.object({
+  name: zod.string(),
+  grade: zod.string(),
+  description: zod.string().optional(),
+  teacherIds: zod.array(zod.string()).optional(),
+  status: zod.enum(["active", "archived"]).optional(),
+});
+
+/**
+ * @summary Get class by ID
+ */
+export const GetClassParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetClassResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  grade: zod.string(),
+  description: zod.string().optional(),
+  status: zod.enum(["active", "archived"]),
+  teachers: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      email: zod.string(),
+      role: zod.enum(["admin", "teacher", "parent"]),
+    }),
+  ),
+  students: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      dateOfBirth: zod.string().optional(),
+      notes: zod.string().optional(),
+    }),
+  ),
+});
+
+/**
+ * @summary Update a class
+ */
+export const UpdateClassParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateClassBody = zod.object({
+  name: zod.string(),
+  grade: zod.string(),
+  description: zod.string().optional(),
+  teacherIds: zod.array(zod.string()).optional(),
+  status: zod.enum(["active", "archived"]).optional(),
+});
+
+export const UpdateClassResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  grade: zod.string(),
+  description: zod.string().optional(),
+  status: zod.enum(["active", "archived"]),
+  teachers: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      email: zod.string(),
+      role: zod.enum(["admin", "teacher", "parent"]),
+    }),
+  ),
+  students: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      dateOfBirth: zod.string().optional(),
+      notes: zod.string().optional(),
+    }),
+  ),
+});
+
+/**
+ * @summary Delete a class
+ */
+export const DeleteClassParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const DeleteClassResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary Archive or unarchive a class
+ */
+export const ArchiveClassParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const ArchiveClassBody = zod.object({
+  status: zod.enum(["active", "archived"]),
+});
+
+export const ArchiveClassResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  grade: zod.string(),
+  description: zod.string().optional(),
+  status: zod.enum(["active", "archived"]),
+  teachers: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      email: zod.string(),
+      role: zod.enum(["admin", "teacher", "parent"]),
+    }),
+  ),
+  students: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      dateOfBirth: zod.string().optional(),
+      notes: zod.string().optional(),
+    }),
+  ),
+});
+
+/**
+ * @summary Add a teacher to a class
+ */
+export const AddTeacherToClassParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const AddTeacherToClassBody = zod.object({
+  teacherId: zod.string(),
+});
+
+export const AddTeacherToClassResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary Remove a teacher from a class
+ */
+export const RemoveTeacherFromClassParams = zod.object({
+  id: zod.coerce.string(),
+  teacherId: zod.coerce.string(),
+});
+
+export const RemoveTeacherFromClassResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary List all students
+ */
+export const ListStudentsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  dateOfBirth: zod.string().optional(),
+  notes: zod.string().optional(),
+});
+export const ListStudentsResponse = zod.array(ListStudentsResponseItem);
+
+/**
+ * @summary Create a student
+ */
+export const CreateStudentBody = zod.object({
+  name: zod.string(),
+  dateOfBirth: zod.string().optional(),
+  notes: zod.string().optional(),
+});
+
+/**
+ * @summary Add a student to a class
+ */
+export const AddStudentToClassParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const AddStudentToClassBody = zod.object({
+  studentId: zod.string(),
+});
+
+export const AddStudentToClassResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary Remove a student from a class
+ */
+export const RemoveStudentFromClassParams = zod.object({
+  id: zod.coerce.string(),
+  studentId: zod.coerce.string(),
+});
+
+export const RemoveStudentFromClassResponse = zod.object({
   status: zod.string(),
 });

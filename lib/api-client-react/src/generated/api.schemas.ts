@@ -47,3 +47,99 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
+
+export type ClassSummaryStatus =
+  (typeof ClassSummaryStatus)[keyof typeof ClassSummaryStatus];
+
+export const ClassSummaryStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface ClassSummary {
+  id: string;
+  name: string;
+  grade: string;
+  status: ClassSummaryStatus;
+  studentCount: number;
+  teacherCount: number;
+}
+
+export type ClassDetailStatus =
+  (typeof ClassDetailStatus)[keyof typeof ClassDetailStatus];
+
+export const ClassDetailStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface StudentInfo {
+  id: string;
+  name: string;
+  dateOfBirth?: string;
+  notes?: string;
+}
+
+export interface ClassDetail {
+  id: string;
+  name: string;
+  grade: string;
+  description?: string;
+  status: ClassDetailStatus;
+  teachers: User[];
+  students: StudentInfo[];
+}
+
+export type CreateClassRequestStatus =
+  (typeof CreateClassRequestStatus)[keyof typeof CreateClassRequestStatus];
+
+export const CreateClassRequestStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface CreateClassRequest {
+  name: string;
+  grade: string;
+  description?: string;
+  teacherIds?: string[];
+  status?: CreateClassRequestStatus;
+}
+
+export interface CreateStudentRequest {
+  name: string;
+  dateOfBirth?: string;
+  notes?: string;
+}
+
+export type ListClassesParams = {
+  status?: ListClassesStatus;
+};
+
+export type ListClassesStatus =
+  (typeof ListClassesStatus)[keyof typeof ListClassesStatus];
+
+export const ListClassesStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export type ArchiveClassBodyStatus =
+  (typeof ArchiveClassBodyStatus)[keyof typeof ArchiveClassBodyStatus];
+
+export const ArchiveClassBodyStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export type ArchiveClassBody = {
+  status: ArchiveClassBodyStatus;
+};
+
+export type AddTeacherToClassBody = {
+  teacherId: string;
+};
+
+export type AddStudentToClassBody = {
+  studentId: string;
+};

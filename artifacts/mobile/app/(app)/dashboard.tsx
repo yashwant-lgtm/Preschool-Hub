@@ -53,10 +53,10 @@ const STATS_BY_ROLE: Record<
 
 const QUICK_ACTIONS_BY_ROLE: Record<
   UserRole,
-  Array<{ label: string; icon: keyof typeof Ionicons.glyphMap; color: string }>
+  Array<{ label: string; icon: keyof typeof Ionicons.glyphMap; color: string; route?: string }>
 > = {
   admin: [
-    { label: "Reports", icon: "bar-chart", color: Colors.admin.color },
+    { label: "Classes", icon: "school", color: Colors.admin.color, route: "/(app)/classes" },
     { label: "Staff", icon: "people-circle", color: Colors.babyBlue },
     { label: "Finance", icon: "card", color: Colors.accent },
     { label: "Settings", icon: "settings", color: Colors.gray },
@@ -159,6 +159,7 @@ export default function DashboardScreen() {
           {quickActions.map((action) => (
             <Pressable
               key={action.label}
+              onPress={() => action.route && router.push(action.route as any)}
               style={({ pressed }) => [styles.actionCard, pressed && styles.actionCardPressed]}
             >
               <View style={[styles.actionIcon, { backgroundColor: action.color + "14" }]}>

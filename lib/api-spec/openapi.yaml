@@ -12,13 +12,16 @@ tags:
     description: Health operations
   - name: auth
     description: Authentication operations
+  - name: classes
+    description: Class management
+  - name: students
+    description: Student management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -32,7 +35,6 @@ paths:
       operationId: login
       tags: [auth]
       summary: Login
-      description: Authenticate with email, password and role
       requestBody:
         required: true
         content:
@@ -58,7 +60,6 @@ paths:
       operationId: getMe
       tags: [auth]
       summary: Get current user
-      description: Returns the authenticated user's profile
       parameters:
         - name: Authorization
           in: header
@@ -84,7 +85,6 @@ paths:
       operationId: logout
       tags: [auth]
       summary: Logout
-      description: Invalidate the current session token
       parameters:
         - name: Authorization
           in: header
@@ -94,6 +94,299 @@ paths:
       responses:
         "200":
           description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /teachers:
+    get:
+      operationId: listTeachers
+      tags: [auth]
+      summary: List all teachers
+      responses:
+        "200":
+          description: List of teachers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List all classes
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, archived]
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassSummary"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a new class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClassRequest"
+      responses:
+        "201":
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassDetail"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /classes/{id}:
+    get:
+      operationId: getClass
+      tags: [classes]
+      summary: Get class by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Class detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateClass
+      tags: [classes]
+      summary: Update a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClassRequest"
+      responses:
+        "200":
+          description: Updated class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassDetail"
+    delete:
+      operationId: deleteClass
+      tags: [classes]
+      summary: Delete a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /classes/{id}/archive:
+    post:
+      operationId: archiveClass
+      tags: [classes]
+      summary: Archive or unarchive a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, archived]
+              required: [status]
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassDetail"
+
+  /classes/{id}/teachers:
+    post:
+      operationId: addTeacherToClass
+      tags: [classes]
+      summary: Add a teacher to a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                teacherId:
+                  type: string
+              required: [teacherId]
+      responses:
+        "200":
+          description: Teacher added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /classes/{id}/teachers/{teacherId}:
+    delete:
+      operationId: removeTeacherFromClass
+      tags: [classes]
+      summary: Remove a teacher from a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: teacherId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Teacher removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentInfo"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentRequest"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentInfo"
+
+  /classes/{id}/students:
+    post:
+      operationId: addStudentToClass
+      tags: [classes]
+      summary: Add a student to a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                studentId:
+                  type: string
+              required: [studentId]
+      responses:
+        "200":
+          description: Student added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /classes/{id}/students/{studentId}:
+    delete:
+      operationId: removeStudentFromClass
+      tags: [classes]
+      summary: Remove a student from a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student removed
           content:
             application/json:
               schema:
@@ -161,3 +454,104 @@ components:
       required:
         - token
         - user
+
+    ClassSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        grade:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+        studentCount:
+          type: integer
+        teacherCount:
+          type: integer
+      required:
+        - id
+        - name
+        - grade
+        - status
+        - studentCount
+        - teacherCount
+
+    ClassDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        grade:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+        teachers:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentInfo"
+      required:
+        - id
+        - name
+        - grade
+        - status
+        - teachers
+        - students
+
+    CreateClassRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        grade:
+          type: string
+        description:
+          type: string
+        teacherIds:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [active, archived]
+      required:
+        - name
+        - grade
+
+    StudentInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        dateOfBirth:
+          type: string
+        notes:
+          type: string
+      required:
+        - id
+        - name
+
+    CreateStudentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        dateOfBirth:
+          type: string
+        notes:
+          type: string
+      required:
+        - name

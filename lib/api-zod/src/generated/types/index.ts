@@ -6,10 +6,24 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./addStudentToClassBody";
+export * from "./addTeacherToClassBody";
+export * from "./archiveClassBody";
+export * from "./archiveClassBodyStatus";
 export * from "./authResponse";
+export * from "./classDetail";
+export * from "./classDetailStatus";
+export * from "./classSummary";
+export * from "./classSummaryStatus";
+export * from "./createClassRequest";
+export * from "./createClassRequestStatus";
+export * from "./createStudentRequest";
 export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./listClassesParams";
+export * from "./listClassesStatus";
 export * from "./loginRequest";
 export * from "./loginRequestRole";
+export * from "./studentInfo";
 export * from "./user";
 export * from "./userRole";
