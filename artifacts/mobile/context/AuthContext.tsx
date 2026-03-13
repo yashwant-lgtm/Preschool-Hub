@@ -14,7 +14,6 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  avatar?: string;
 }
 
 interface AuthContextValue {
@@ -27,51 +26,89 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const STORAGE_KEY = "@edunest_user";
+const TOKEN_KEY = "@totsandteddies_token";
+const USER_KEY = "@totsandteddies_user";
 
-const MOCK_USERS: Record<UserRole, { name: string; id: string }> = {
-  admin: { name: "Dr. Sarah Mitchell", id: "admin-001" },
-  teacher: { name: "Ms. Jessica Lee", id: "teacher-001" },
-  parent: { name: "Michael Thompson", id: "parent-001" },
-};
+const API_BASE = process.env.EXPO_PUBLIC_DOMAIN
+  ? `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`
+  : "/api";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const loadUser = async () => {
+    const restoreSession = async () => {
       try {
-        const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          setUser(JSON.parse(stored));
+        const [storedToken, storedUser] = await Promise.all([
+          AsyncStorage.getItem(TOKEN_KEY),
+          AsyncStorage.getItem(USER_KEY),
+        ]);
+
+        if (storedToken && storedUser) {
+          // Verify token is still valid
+          const res = await fetch(`${API_BASE}/auth/me`, {
+            headers: { Authorization: `Bearer ${storedToken}` },
+          });
+          if (res.ok) {
+            const serverUser: User = await res.json();
+            setUser(serverUser);
+            await AsyncStorage.setItem(USER_KEY, JSON.stringify(serverUser));
+          } else {
+            // Token expired — clear storage
+            await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+          }
         }
       } catch (err) {
-        console.error("Failed to load user:", err);
+        console.warn("Session restore failed:", err);
+        // On network error, fall back to cached user
+        const storedUser = await AsyncStorage.getItem(USER_KEY).catch(() => null);
+        if (storedUser) setUser(JSON.parse(storedUser));
       } finally {
         setIsLoading(false);
       }
     };
-    loadUser();
+
+    restoreSession();
   }, []);
 
   const login = useCallback(
-    async (email: string, _password: string, role: UserRole) => {
-      const mockInfo = MOCK_USERS[role];
-      const newUser: User = {
-        id: mockInfo.id,
-        name: mockInfo.name,
-        email,
-        role,
+    async (email: string, password: string, role: UserRole) => {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, role }),
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error ?? "Login failed");
+      }
+
+      const { token, user: loggedInUser } = await res.json() as {
+        token: string;
+        user: User;
       };
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-      setUser(newUser);
+
+      await Promise.all([
+        AsyncStorage.setItem(TOKEN_KEY, token),
+        AsyncStorage.setItem(USER_KEY, JSON.stringify(loggedInUser)),
+      ]);
+
+      setUser(loggedInUser);
     },
     []
   );
 
   const logout = useCallback(async () => {
-    await AsyncStorage.removeItem(STORAGE_KEY);
+    const token = await AsyncStorage.getItem(TOKEN_KEY).catch(() => null);
+    if (token) {
+      fetch(`${API_BASE}/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+    await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
     setUser(null);
   }, []);
 

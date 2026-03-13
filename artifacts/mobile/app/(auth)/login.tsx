@@ -280,9 +280,13 @@ export default function LoginScreen() {
           )}
         </Pressable>
 
-        <View style={styles.demoNote}>
-          <Ionicons name="information-circle-outline" size={15} color={Colors.gray} />
-          <Text style={styles.demoNoteText}>Demo: any email & password will work</Text>
+        <View style={styles.demoNoteBox}>
+          <Ionicons name="information-circle-outline" size={15} color={Colors.babyBlue} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.demoNoteTitle}>Default Admin Account</Text>
+            <Text style={styles.demoNoteText}>admin@totsandteddies.com</Text>
+            <Text style={styles.demoNoteText}>Password: Admin@123</Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -465,15 +469,26 @@ const styles = StyleSheet.create({
     color: Colors.white,
     letterSpacing: -0.2,
   },
-  demoNote: {
+  demoNoteBox: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
+    alignItems: "flex-start",
+    gap: 10,
+    backgroundColor: Colors.babyBlueLight,
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.babyBlue + "30",
+  },
+  demoNoteTitle: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    color: Colors.babyBlue,
+    marginBottom: 3,
   },
   demoNoteText: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
-    color: Colors.gray,
+    color: Colors.darkGray,
+    lineHeight: 18,
   },
 });
