@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React from "react";
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -32,21 +32,21 @@ const STATS_BY_ROLE: Record<
   Array<{ label: string; value: string; icon: keyof typeof Ionicons.glyphMap; color: string }>
 > = {
   admin: [
-    { label: "Total Students", value: "284", icon: "people", color: Colors.admin.color },
-    { label: "Staff Members", value: "32", icon: "person-circle", color: Colors.teacher.color },
-    { label: "Classes", value: "14", icon: "school", color: Colors.parent.color },
+    { label: "Total Students", value: "284", icon: "people", color: Colors.babyBlue },
+    { label: "Staff Members", value: "32", icon: "person-circle", color: Colors.admin.color },
+    { label: "Classes", value: "14", icon: "school", color: Colors.warmPink },
     { label: "Attendance", value: "96%", icon: "checkmark-circle", color: Colors.success },
   ],
   teacher: [
     { label: "My Students", value: "22", icon: "people", color: Colors.teacher.color },
     { label: "Present Today", value: "19", icon: "checkmark-circle", color: Colors.success },
     { label: "Assignments", value: "6", icon: "document-text", color: Colors.admin.color },
-    { label: "Messages", value: "3", icon: "chatbubble", color: Colors.parent.color },
+    { label: "Messages", value: "3", icon: "chatbubble", color: Colors.warmPink },
   ],
   parent: [
     { label: "Attendance", value: "98%", icon: "checkmark-circle", color: Colors.success },
     { label: "Activities", value: "5", icon: "star", color: Colors.accent },
-    { label: "Messages", value: "2", icon: "chatbubble", color: Colors.teacher.color },
+    { label: "Messages", value: "2", icon: "chatbubble", color: Colors.babyBlue },
     { label: "Upcoming", value: "3", icon: "calendar", color: Colors.admin.color },
   ],
 };
@@ -57,7 +57,7 @@ const QUICK_ACTIONS_BY_ROLE: Record<
 > = {
   admin: [
     { label: "Reports", icon: "bar-chart", color: Colors.admin.color },
-    { label: "Staff", icon: "people-circle", color: Colors.teacher.color },
+    { label: "Staff", icon: "people-circle", color: Colors.babyBlue },
     { label: "Finance", icon: "card", color: Colors.accent },
     { label: "Settings", icon: "settings", color: Colors.gray },
   ],
@@ -65,15 +65,24 @@ const QUICK_ACTIONS_BY_ROLE: Record<
     { label: "Attendance", icon: "clipboard", color: Colors.teacher.color },
     { label: "Grades", icon: "document-text", color: Colors.admin.color },
     { label: "Activities", icon: "football", color: Colors.accent },
-    { label: "Messages", icon: "chatbubbles", color: Colors.parent.color },
+    { label: "Messages", icon: "chatbubbles", color: Colors.warmPink },
   ],
   parent: [
     { label: "Progress", icon: "trending-up", color: Colors.parent.color },
-    { label: "Schedule", icon: "calendar", color: Colors.teacher.color },
+    { label: "Schedule", icon: "calendar", color: Colors.babyBlue },
     { label: "Gallery", icon: "images", color: Colors.accent },
     { label: "Messages", icon: "chatbubbles", color: Colors.admin.color },
   ],
 };
+
+const ACTIVITY_BY_ROLE: Record<UserRole, string[]> = {
+  admin: ["New enrollment submitted", "Monthly report ready", "Staff meeting scheduled"],
+  teacher: ["Attendance marked for today", "3 new parent messages", "Curriculum update available"],
+  parent: ["Emma attended art class today", "Progress report now available", "Parent-teacher meeting: Friday 3pm"],
+};
+
+const ACTIVITY_TIMES = ["Just now", "2 hours ago", "Yesterday"];
+const ACTIVITY_COLORS = [Colors.success, Colors.babyBlue, Colors.warmPink];
 
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
@@ -90,6 +99,7 @@ export default function DashboardScreen() {
   const roleIcon = ROLE_ICONS[user.role];
   const stats = STATS_BY_ROLE[user.role];
   const quickActions = QUICK_ACTIONS_BY_ROLE[user.role];
+  const activities = ACTIVITY_BY_ROLE[user.role];
 
   const handleLogout = async () => {
     await logout();
@@ -98,46 +108,44 @@ export default function DashboardScreen() {
 
   return (
     <View style={styles.screen}>
-      <LinearGradient
-        colors={[Colors.primaryDark, Colors.primary]}
-        style={[styles.header, { paddingTop: topInset + 16 }]}
-      >
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: topInset + 10 }]}>
         <View style={styles.headerTop}>
-          <View style={styles.avatarContainer}>
-            <View style={[styles.avatar, { backgroundColor: roleColor + "33" }]}>
-              <Ionicons name={roleIcon} size={24} color={roleColor} />
-            </View>
-            <View style={styles.userInfo}>
-              <Text style={styles.greeting}>
-                Good morning
-              </Text>
-              <Text style={styles.userName} numberOfLines={1}>
-                {user.name}
-              </Text>
-            </View>
-          </View>
+          <Image
+            source={require("@/assets/images/tots-teddies-logo.jpg")}
+            style={styles.headerLogo}
+            resizeMode="contain"
+          />
           <Pressable onPress={handleLogout} style={styles.logoutBtn}>
-            <Ionicons name="log-out-outline" size={22} color="rgba(255,255,255,0.7)" />
+            <Ionicons name="log-out-outline" size={20} color={Colors.gray} />
           </Pressable>
         </View>
-
-        <View style={[styles.roleBadge, { backgroundColor: roleColor + "25", borderColor: roleColor + "50" }]}>
-          <Ionicons name={roleIcon} size={13} color={roleColor} />
-          <Text style={[styles.roleBadgeText, { color: roleColor }]}>
-            {user.role.charAt(0).toUpperCase() + user.role.slice(1)} Portal
-          </Text>
+        <View style={styles.headerBottom}>
+          <View style={[styles.avatar, { backgroundColor: roleColor + "18", borderColor: roleColor + "30" }]}>
+            <Ionicons name={roleIcon} size={22} color={roleColor} />
+          </View>
+          <View style={styles.userInfo}>
+            <Text style={styles.greeting}>Good morning</Text>
+            <Text style={styles.userName} numberOfLines={1}>{user.name}</Text>
+          </View>
+          <View style={[styles.roleBadge, { backgroundColor: roleColor + "14", borderColor: roleColor + "25" }]}>
+            <Text style={[styles.roleBadgeText, { color: roleColor }]}>
+              {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+            </Text>
+          </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView
         style={styles.body}
         contentContainerStyle={[styles.bodyContent, { paddingBottom: bottomInset + 24 }]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Stats */}
         <View style={styles.statsGrid}>
           {stats.map((stat) => (
             <View key={stat.label} style={styles.statCard}>
-              <View style={[styles.statIcon, { backgroundColor: stat.color + "15" }]}>
+              <View style={[styles.statIcon, { backgroundColor: stat.color + "14" }]}>
                 <Ionicons name={stat.icon} size={20} color={stat.color} />
               </View>
               <Text style={styles.statValue}>{stat.value}</Text>
@@ -151,17 +159,9 @@ export default function DashboardScreen() {
           {quickActions.map((action) => (
             <Pressable
               key={action.label}
-              style={({ pressed }) => [
-                styles.actionCard,
-                pressed && styles.actionCardPressed,
-              ]}
+              style={({ pressed }) => [styles.actionCard, pressed && styles.actionCardPressed]}
             >
-              <View
-                style={[
-                  styles.actionIcon,
-                  { backgroundColor: action.color + "15" },
-                ]}
-              >
+              <View style={[styles.actionIcon, { backgroundColor: action.color + "14" }]}>
                 <Ionicons name={action.icon} size={26} color={action.color} />
               </View>
               <Text style={styles.actionLabel}>{action.label}</Text>
@@ -170,50 +170,14 @@ export default function DashboardScreen() {
         </View>
 
         <Text style={styles.sectionTitle}>Recent Activity</Text>
-        {[1, 2, 3].map((i) => (
+        {activities.map((activity, i) => (
           <View key={i} style={styles.activityCard}>
-            <View
-              style={[
-                styles.activityDot,
-                {
-                  backgroundColor:
-                    i === 1
-                      ? Colors.success
-                      : i === 2
-                      ? roleColor
-                      : Colors.accent,
-                },
-              ]}
-            />
+            <View style={[styles.activityDot, { backgroundColor: ACTIVITY_COLORS[i] }]} />
             <View style={styles.activityText}>
-              <Text style={styles.activityTitle}>
-                {user.role === "admin"
-                  ? i === 1
-                    ? "New enrollment submitted"
-                    : i === 2
-                    ? "Monthly report ready"
-                    : "Staff meeting scheduled"
-                  : user.role === "teacher"
-                  ? i === 1
-                    ? "Attendance marked for today"
-                    : i === 2
-                    ? "3 new parent messages"
-                    : "Curriculum update available"
-                  : i === 1
-                  ? "Emma attended art class"
-                  : i === 2
-                  ? "Progress report available"
-                  : "Parent-teacher meeting: Friday"}
-              </Text>
-              <Text style={styles.activityTime}>
-                {i === 1 ? "Just now" : i === 2 ? "2 hours ago" : "Yesterday"}
-              </Text>
+              <Text style={styles.activityTitle}>{activity}</Text>
+              <Text style={styles.activityTime}>{ACTIVITY_TIMES[i]}</Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={16}
-              color={Colors.midGray}
-            />
+            <Ionicons name="chevron-forward" size={15} color={Colors.midGray} />
           </View>
         ))}
       </ScrollView>
@@ -227,60 +191,66 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.screenBg,
   },
   header: {
+    backgroundColor: Colors.white,
     paddingHorizontal: 20,
-    paddingBottom: 24,
+    paddingBottom: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.lightGray,
     gap: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
   },
   headerTop: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  avatarContainer: {
+  headerLogo: {
+    width: 130,
+    height: 42,
+  },
+  logoutBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: Colors.lightGray,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerBottom: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    flex: 1,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.2)",
   },
   userInfo: {
     flex: 1,
     gap: 2,
   },
   greeting: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.6)",
+    color: Colors.gray,
   },
   userName: {
-    fontSize: 18,
+    fontSize: 17,
     fontFamily: "Inter_700Bold",
-    color: Colors.white,
+    color: Colors.dark,
     letterSpacing: -0.4,
   },
-  logoutBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   roleBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    alignSelf: "flex-start",
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 20,
     borderWidth: 1,
   },
@@ -288,9 +258,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_600SemiBold",
   },
-  body: {
-    flex: 1,
-  },
+  body: { flex: 1 },
   bodyContent: {
     padding: 20,
     gap: 16,
@@ -382,7 +350,7 @@ const styles = StyleSheet.create({
     gap: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },

@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -22,8 +22,8 @@ import { UserRole, useAuth } from "@/context/AuthContext";
 type RoleConfig = {
   id: UserRole;
   label: string;
+  sublabel: string;
   icon: keyof typeof Ionicons.glyphMap;
-  description: string;
   color: string;
   light: string;
 };
@@ -32,24 +32,24 @@ const ROLES: RoleConfig[] = [
   {
     id: "admin",
     label: "Administrator",
+    sublabel: "Full system access & management",
     icon: "shield-checkmark",
-    description: "Full system access & management",
     color: Colors.admin.color,
     light: Colors.admin.light,
   },
   {
     id: "teacher",
     label: "Teacher",
+    sublabel: "Class management & student updates",
     icon: "book",
-    description: "Class management & student updates",
     color: Colors.teacher.color,
     light: Colors.teacher.light,
   },
   {
     id: "parent",
     label: "Parent",
+    sublabel: "Monitor your child's progress",
     icon: "heart",
-    description: "Monitor your child's progress",
     color: Colors.parent.color,
     light: Colors.parent.light,
   },
@@ -67,74 +67,37 @@ function RoleCard({
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
-    Animated.spring(scaleAnim, {
-      toValue: 0.96,
-      useNativeDriver: true,
-      tension: 200,
-    }).start();
+    Animated.spring(scaleAnim, { toValue: 0.96, useNativeDriver: true, tension: 200 }).start();
   };
-
   const handlePressOut = () => {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      tension: 200,
-    }).start();
+    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true, tension: 200 }).start();
   };
 
   return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-    >
+    <Pressable onPress={onPress} onPressIn={handlePressIn} onPressOut={handlePressOut}>
       <Animated.View
         style={[
           styles.roleCard,
-          selected && {
-            borderColor: role.color,
-            backgroundColor: role.light,
-          },
+          selected && { borderColor: role.color, backgroundColor: role.light },
           { transform: [{ scale: scaleAnim }] },
         ]}
       >
         <View
           style={[
             styles.roleIconBg,
-            {
-              backgroundColor: selected ? role.color : Colors.lightGray,
-            },
+            { backgroundColor: selected ? role.color : Colors.lightGray },
           ]}
         >
-          <Ionicons
-            name={role.icon}
-            size={22}
-            color={selected ? Colors.white : Colors.gray}
-          />
+          <Ionicons name={role.icon} size={21} color={selected ? Colors.white : Colors.gray} />
         </View>
         <View style={styles.roleText}>
-          <Text
-            style={[
-              styles.roleLabel,
-              selected && { color: role.color },
-            ]}
-          >
+          <Text style={[styles.roleLabel, selected && { color: role.color }]}>
             {role.label}
           </Text>
-          <Text style={styles.roleDescription}>{role.description}</Text>
+          <Text style={styles.roleSublabel}>{role.sublabel}</Text>
         </View>
-        <View
-          style={[
-            styles.roleRadio,
-            selected && {
-              borderColor: role.color,
-              backgroundColor: role.color,
-            },
-          ]}
-        >
-          {selected && (
-            <Ionicons name="checkmark" size={12} color={Colors.white} />
-          )}
+        <View style={[styles.roleRadio, selected && { borderColor: role.color, backgroundColor: role.color }]}>
+          {selected && <Ionicons name="checkmark" size={11} color={Colors.white} />}
         </View>
       </Animated.View>
     </Pressable>
@@ -157,67 +120,57 @@ export default function LoginScreen() {
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
 
+  const selectedRoleConfig = ROLES.find((r) => r.id === selectedRole)!;
+
   const handleRoleSelect = (role: UserRole) => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedRole(role);
     setError("");
   };
 
   const handleLogin = async () => {
-    if (!email.trim()) {
-      setError("Please enter your email address");
-      return;
-    }
-    if (!password.trim()) {
-      setError("Please enter your password");
-      return;
-    }
-
+    if (!email.trim()) { setError("Please enter your email address"); return; }
+    if (!password.trim()) { setError("Please enter your password"); return; }
     setError("");
     setIsLoading(true);
     try {
-      if (Platform.OS !== "web") {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      }
+      if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       await login(email.trim(), password, selectedRole);
       router.replace("/(app)/dashboard");
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const selectedRoleConfig = ROLES.find((r) => r.id === selectedRole)!;
-
   return (
     <View style={styles.screen}>
-      <LinearGradient
-        colors={[Colors.primaryDark, Colors.primary]}
-        style={[styles.header, { paddingTop: topInset + 12 }]}
-      >
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: topInset + 10 }]}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={24} color={Colors.white} />
+          <Ionicons name="chevron-back" size={22} color={Colors.dark} />
         </Pressable>
-        <View style={styles.headerText}>
+        <Image
+          source={require("@/assets/images/tots-teddies-logo.jpg")}
+          style={styles.headerLogo}
+          resizeMode="contain"
+        />
+        <View style={styles.headerMeta}>
           <Text style={styles.headerTitle}>Welcome back</Text>
-          <Text style={styles.headerSubtitle}>Sign in to your account</Text>
+          <Text style={styles.headerSub}>Sign in to continue</Text>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView
         style={styles.body}
-        contentContainerStyle={[
-          styles.bodyContent,
-          { paddingBottom: bottomInset + 32 },
-        ]}
+        contentContainerStyle={[styles.bodyContent, { paddingBottom: bottomInset + 32 }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {/* Role selection */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>I am a</Text>
+          <Text style={styles.sectionLabel}>I am a</Text>
           <View style={styles.rolesGrid}>
             {ROLES.map((role) => (
               <RoleCard
@@ -230,22 +183,19 @@ export default function LoginScreen() {
           </View>
         </View>
 
+        {/* Credentials */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account details</Text>
+          <Text style={styles.sectionLabel}>Account details</Text>
 
           <View
             style={[
               styles.inputWrapper,
-              emailFocused && {
-                borderColor: selectedRoleConfig.color,
-                shadowColor: selectedRoleConfig.color,
-                shadowOpacity: 0.15,
-              },
+              emailFocused && { borderColor: selectedRoleConfig.color, shadowColor: selectedRoleConfig.color, shadowOpacity: 0.18 },
             ]}
           >
             <Ionicons
               name="mail-outline"
-              size={20}
+              size={19}
               color={emailFocused ? selectedRoleConfig.color : Colors.gray}
               style={styles.inputIcon}
             />
@@ -254,10 +204,7 @@ export default function LoginScreen() {
               placeholder="Email address"
               placeholderTextColor={Colors.midGray}
               value={email}
-              onChangeText={(t) => {
-                setEmail(t);
-                setError("");
-              }}
+              onChangeText={(t) => { setEmail(t); setError(""); }}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -269,64 +216,49 @@ export default function LoginScreen() {
           <View
             style={[
               styles.inputWrapper,
-              passwordFocused && {
-                borderColor: selectedRoleConfig.color,
-                shadowColor: selectedRoleConfig.color,
-                shadowOpacity: 0.15,
-              },
+              passwordFocused && { borderColor: selectedRoleConfig.color, shadowColor: selectedRoleConfig.color, shadowOpacity: 0.18 },
             ]}
           >
             <Ionicons
               name="lock-closed-outline"
-              size={20}
+              size={19}
               color={passwordFocused ? selectedRoleConfig.color : Colors.gray}
               style={styles.inputIcon}
             />
             <TextInput
-              style={[styles.input, styles.passwordInput]}
+              style={[styles.input, { paddingRight: 4 }]}
               placeholder="Password"
               placeholderTextColor={Colors.midGray}
               value={password}
-              onChangeText={(t) => {
-                setPassword(t);
-                setError("");
-              }}
+              onChangeText={(t) => { setPassword(t); setError(""); }}
               secureTextEntry={!showPassword}
               onFocus={() => setPasswordFocused(true)}
               onBlur={() => setPasswordFocused(false)}
             />
-            <Pressable
-              onPress={() => setShowPassword(!showPassword)}
-              style={styles.eyeBtn}
-            >
+            <Pressable onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
               <Ionicons
                 name={showPassword ? "eye-off-outline" : "eye-outline"}
-                size={20}
+                size={19}
                 color={Colors.gray}
               />
             </Pressable>
           </View>
 
           {error !== "" && (
-            <View style={styles.errorContainer}>
-              <Ionicons
-                name="alert-circle-outline"
-                size={16}
-                color={Colors.error}
-              />
+            <View style={styles.errorBox}>
+              <Ionicons name="alert-circle-outline" size={15} color={Colors.error} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
 
           <Pressable style={styles.forgotBtn}>
-            <Text
-              style={[styles.forgotText, { color: selectedRoleConfig.color }]}
-            >
+            <Text style={[styles.forgotText, { color: selectedRoleConfig.color }]}>
               Forgot password?
             </Text>
           </Pressable>
         </View>
 
+        {/* Sign in button */}
         <Pressable
           style={({ pressed }) => [
             styles.loginButton,
@@ -340,11 +272,7 @@ export default function LoginScreen() {
             <ActivityIndicator size="small" color={Colors.white} />
           ) : (
             <>
-              <Ionicons
-                name={selectedRoleConfig.icon}
-                size={20}
-                color={Colors.white}
-              />
+              <Ionicons name={selectedRoleConfig.icon} size={19} color={Colors.white} />
               <Text style={styles.loginButtonText}>
                 Sign in as {selectedRoleConfig.label}
               </Text>
@@ -352,15 +280,9 @@ export default function LoginScreen() {
           )}
         </Pressable>
 
-        <View style={styles.demoHint}>
-          <Ionicons
-            name="information-circle-outline"
-            size={16}
-            color={Colors.gray}
-          />
-          <Text style={styles.demoHintText}>
-            Demo: use any email & password
-          </Text>
+        <View style={styles.demoNote}>
+          <Ionicons name="information-circle-outline" size={15} color={Colors.gray} />
+          <Text style={styles.demoNoteText}>Demo: any email & password will work</Text>
         </View>
       </ScrollView>
     </View>
@@ -373,48 +295,58 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.screenBg,
   },
   header: {
+    backgroundColor: Colors.white,
     paddingHorizontal: 20,
-    paddingBottom: 28,
+    paddingBottom: 22,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.lightGray,
+    gap: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 3,
   },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.15)",
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: Colors.lightGray,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
   },
-  headerText: {
-    gap: 4,
+  headerLogo: {
+    width: 150,
+    height: 50,
+  },
+  headerMeta: {
+    gap: 2,
   },
   headerTitle: {
-    fontSize: 30,
+    fontSize: 24,
     fontFamily: "Inter_700Bold",
-    color: Colors.white,
-    letterSpacing: -0.8,
+    color: Colors.dark,
+    letterSpacing: -0.6,
   },
-  headerSubtitle: {
-    fontSize: 15,
+  headerSub: {
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.65)",
+    color: Colors.gray,
   },
-  body: {
-    flex: 1,
-  },
+  body: { flex: 1 },
   bodyContent: {
     padding: 20,
-    gap: 24,
+    gap: 22,
   },
   section: {
-    gap: 14,
+    gap: 12,
   },
-  sectionTitle: {
-    fontSize: 13,
+  sectionLabel: {
+    fontSize: 12,
     fontFamily: "Inter_600SemiBold",
     color: Colors.gray,
     textTransform: "uppercase",
-    letterSpacing: 1.2,
+    letterSpacing: 1.1,
   },
   rolesGrid: {
     gap: 10,
@@ -423,34 +355,31 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.cardBg,
-    borderRadius: 16,
+    borderRadius: 15,
     padding: 14,
-    gap: 14,
+    gap: 13,
     borderWidth: 1.5,
     borderColor: Colors.lightGray,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.05,
     shadowRadius: 4,
-    elevation: 2,
+    elevation: 1,
   },
   roleIconBg: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
   },
-  roleText: {
-    flex: 1,
-    gap: 2,
-  },
+  roleText: { flex: 1, gap: 2 },
   roleLabel: {
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
     color: Colors.dark,
   },
-  roleDescription: {
+  roleSublabel: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: Colors.gray,
@@ -468,39 +397,36 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.cardBg,
-    borderRadius: 14,
+    borderRadius: 13,
     borderWidth: 1.5,
     borderColor: Colors.lightGray,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },
   inputIcon: {
-    paddingLeft: 16,
+    paddingLeft: 15,
     paddingRight: 4,
   },
   input: {
     flex: 1,
-    paddingVertical: 16,
-    paddingRight: 16,
+    paddingVertical: 15,
+    paddingRight: 15,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     color: Colors.dark,
   },
-  passwordInput: {
-    paddingRight: 4,
-  },
   eyeBtn: {
-    padding: 16,
+    padding: 15,
   },
-  errorContainer: {
+  errorBox: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 7,
     backgroundColor: "rgba(255,59,48,0.08)",
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     paddingVertical: 10,
     borderRadius: 10,
   },
@@ -523,11 +449,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
     paddingVertical: 17,
-    borderRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
+    borderRadius: 15,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.3,
     shadowRadius: 12,
-    elevation: 6,
+    elevation: 5,
   },
   loginButtonPressed: {
     opacity: 0.88,
@@ -539,13 +465,13 @@ const styles = StyleSheet.create({
     color: Colors.white,
     letterSpacing: -0.2,
   },
-  demoHint: {
+  demoNote: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  demoHintText: {
+  demoNoteText: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: Colors.gray,
