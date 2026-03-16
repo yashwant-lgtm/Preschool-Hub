@@ -7,6 +7,7 @@ export default function AppLayout() {
       <Stack.Screen name="dashboard" />
       <Stack.Screen name="classes" />
       <Stack.Screen name="staff" />
+      <Stack.Screen name="students" />
     </Stack>
   );
 }
