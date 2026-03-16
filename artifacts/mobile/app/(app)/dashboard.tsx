@@ -16,13 +16,15 @@ import { Colors } from "@/constants/colors";
 import { UserRole, useAuth } from "@/context/AuthContext";
 
 const ROLE_COLORS: Record<UserRole, string> = {
-  admin: Colors.admin.color,
+  super_admin: Colors.admin.color,
+  admin: Colors.warmPink,
   teacher: Colors.teacher.color,
   parent: Colors.parent.color,
 };
 
 const ROLE_ICONS: Record<UserRole, keyof typeof Ionicons.glyphMap> = {
-  admin: "shield-checkmark",
+  super_admin: "shield-checkmark",
+  admin: "shield-half",
   teacher: "book",
   parent: "heart",
 };
@@ -31,10 +33,16 @@ const STATS_BY_ROLE: Record<
   UserRole,
   Array<{ label: string; value: string; icon: keyof typeof Ionicons.glyphMap; color: string }>
 > = {
-  admin: [
+  super_admin: [
     { label: "Total Students", value: "284", icon: "people", color: Colors.babyBlue },
     { label: "Staff Members", value: "32", icon: "person-circle", color: Colors.admin.color },
     { label: "Classes", value: "14", icon: "school", color: Colors.warmPink },
+    { label: "Attendance", value: "96%", icon: "checkmark-circle", color: Colors.success },
+  ],
+  admin: [
+    { label: "Total Students", value: "284", icon: "people", color: Colors.babyBlue },
+    { label: "Staff Members", value: "32", icon: "person-circle", color: Colors.warmPink },
+    { label: "Classes", value: "14", icon: "school", color: Colors.admin.color },
     { label: "Attendance", value: "96%", icon: "checkmark-circle", color: Colors.success },
   ],
   teacher: [
@@ -55,9 +63,15 @@ const QUICK_ACTIONS_BY_ROLE: Record<
   UserRole,
   Array<{ label: string; icon: keyof typeof Ionicons.glyphMap; color: string; route?: string }>
 > = {
-  admin: [
+  super_admin: [
     { label: "Classes", icon: "school", color: Colors.admin.color, route: "/(app)/classes" },
-    { label: "Staff", icon: "people-circle", color: Colors.babyBlue },
+    { label: "Staff", icon: "people-circle", color: Colors.babyBlue, route: "/(app)/staff" },
+    { label: "Finance", icon: "card", color: Colors.accent },
+    { label: "Settings", icon: "settings", color: Colors.gray },
+  ],
+  admin: [
+    { label: "Classes", icon: "school", color: Colors.warmPink, route: "/(app)/classes" },
+    { label: "Staff", icon: "people-circle", color: Colors.babyBlue, route: "/(app)/staff" },
     { label: "Finance", icon: "card", color: Colors.accent },
     { label: "Settings", icon: "settings", color: Colors.gray },
   ],
@@ -76,6 +90,7 @@ const QUICK_ACTIONS_BY_ROLE: Record<
 };
 
 const ACTIVITY_BY_ROLE: Record<UserRole, string[]> = {
+  super_admin: ["New enrollment submitted", "Monthly report ready", "Staff meeting scheduled"],
   admin: ["New enrollment submitted", "Monthly report ready", "Staff meeting scheduled"],
   teacher: ["Attendance marked for today", "3 new parent messages", "Curriculum update available"],
   parent: ["Emma attended art class today", "Progress report now available", "Parent-teacher meeting: Friday 3pm"],

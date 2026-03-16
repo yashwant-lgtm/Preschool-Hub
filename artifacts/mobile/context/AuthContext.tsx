@@ -7,7 +7,7 @@ import React, {
   useState,
 } from "react";
 
-export type UserRole = "admin" | "teacher" | "parent";
+export type UserRole = "super_admin" | "admin" | "teacher" | "parent";
 
 export interface User {
   id: string;

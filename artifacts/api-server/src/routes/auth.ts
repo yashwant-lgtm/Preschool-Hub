@@ -2,7 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db, usersTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -22,7 +22,7 @@ router.post("/auth/login", async (req: Request, res: Response) => {
   const [user] = await db
     .select()
     .from(usersTable)
-    .where(and(eq(usersTable.email, email.toLowerCase()), eq(usersTable.role, role)));
+    .where(eq(usersTable.email, email.toLowerCase()));
 
   if (!user) {
     res.status(401).json({ error: "Invalid email or password" });

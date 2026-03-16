@@ -6,6 +6,7 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="dashboard" />
       <Stack.Screen name="classes" />
+      <Stack.Screen name="staff" />
     </Stack>
   );
 }
